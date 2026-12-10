@@ -6,7 +6,8 @@ from fastapi import FastAPI, Request
 from fastapi.responses import JSONResponse
 
 from app.database.schema import initialize_database
-from app.routes.transaction import router
+from app.routes.transaction import router as transaction_router
+from app.routes.account import router as account_router
 from app.services.transaction import (
     TransactionNotFoundError,
     TransactionConflictError,
@@ -28,7 +29,9 @@ app = FastAPI(
 )
 
 
-app.include_router(router)
+# Register application routers
+app.include_router(transaction_router)
+app.include_router(account_router)
 
 
 @app.exception_handler(TransactionNotFoundError)
