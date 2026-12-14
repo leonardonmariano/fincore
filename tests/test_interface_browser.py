@@ -492,6 +492,19 @@ def wait_loaded(page: Page) -> None:
     )
 
 
+def wait_screen(page: Page, screen: str) -> None:
+    """Wait until the screen reached by a hash navigation has loaded.
+
+    The hashchange event that starts the load runs after the click
+    returns, so until then aria-busy still describes the previous
+    screen. load() sets the title and aria-busy="true" in the same
+    task: once the title matches, wait_loaded waits for this load.
+    """
+
+    expect(page.locator("h1")).to_have_text(SCREENS[screen][0])
+    wait_loaded(page)
+
+
 def dom_problems(page: Page) -> list[str]:
     return page.evaluate(
         """() => {
@@ -646,7 +659,7 @@ def test_empty_database_shows_empty_states(open_page, database):
 
     for screen, text in empty_texts.items():
         page.locator(f'#nav a[href="#{screen}"]').click()
-        wait_loaded(page)
+        wait_screen(page, screen)
         expect(page.locator("h1")).to_have_text(SCREENS[screen][0])
         expect(content).to_contain_text(text)
         assert unnamed_controls(page) == []
@@ -665,7 +678,7 @@ def test_sidebar_navigation_reaches_every_screen(open_page, seeded):
 
     for screen, (title, _) in SCREENS.items():
         page.locator(f'#nav a[href="#{screen}"]').click()
-        wait_loaded(page)
+        wait_screen(page, screen)
 
         expect(page).to_have_url(f"{monitor.base}/app/#{screen}")
         expect(page.locator("h1")).to_have_text(title)
@@ -675,7 +688,7 @@ def test_sidebar_navigation_reaches_every_screen(open_page, seeded):
         expect(page.locator("#main")).to_be_focused()
 
     page.go_back()
-    wait_loaded(page)
+    wait_screen(page, "flow")
     expect(page.locator("h1")).to_have_text(SCREENS["flow"][0])
     monitor.assert_clean()
 
@@ -724,7 +737,7 @@ def test_mobile_menu_opens_traps_focus_and_closes(open_page, seeded):
 
     menu.click()
     page.locator('#nav a[href="#income"]').click()
-    wait_loaded(page)
+    wait_screen(page, "income")
     expect(page.locator("h1")).to_have_text("Receitas")
     expect(body).not_to_have_class("navopen")
     assert dom_problems(page) == []
@@ -975,7 +988,7 @@ def test_recurrence_create_generate_edit_and_deactivate(
     assert find(api, "Streaming")["status"] == "pending"
 
     page.locator('#nav a[href="#expense"]').click()
-    wait_loaded(page)
+    wait_screen(page, "expense")
 
     for description in ("Academia", "Streaming"):
         parcel = row(page, description)
@@ -1034,7 +1047,7 @@ def test_category_and_period_filters_query_the_api(open_page, seeded):
     )
 
     page.locator('#nav a[href="#flow"]').click()
-    wait_loaded(page)
+    wait_screen(page, "flow")
     november = row(page, "nov/2026").locator("td")
     december = row(page, "dez/2026").locator("td")
     expect(november).to_have_text(
@@ -1111,7 +1124,7 @@ def test_amounts_beyond_javascript_safe_integers_stay_exact(open_page, api):
     expect(kpi(page, "Saldo realizado").locator("strong")).to_have_text(double)
 
     page.locator('#nav a[href="#expense"]').click()
-    wait_loaded(page)
+    wait_screen(page, "expense")
     page.get_by_role("button", name="Novo lançamento").click()
     page.locator('#editor [name="description"]').fill("Limite")
     page.locator('#editor [name="category"]').fill("Teste")
@@ -1123,7 +1136,7 @@ def test_amounts_beyond_javascript_safe_integers_stay_exact(open_page, api):
     assert find(api, "Limite")["amount_cents"] == MAX_AMOUNT_CENTS
 
     page.locator('#nav a[href="#reports"]').click()
-    wait_loaded(page)
+    wait_screen(page, "reports")
     expect(kpi(page, "Despesas pagas")).to_contain_text(f"A pagar · {single}")
     expect(kpi(page, "Saldo projetado").locator("strong")).to_have_text(single)
     expect(row(page, "Total do período").locator("td")).to_have_text(

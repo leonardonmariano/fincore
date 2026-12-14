@@ -5,6 +5,7 @@ they never query the database nor recompute any amount. The executable
 contract is tests/test_exports_api.py.
 """
 import csv
+from datetime import date
 from io import BytesIO, StringIO
 from xml.sax.saxutils import escape
 
@@ -63,6 +64,11 @@ def _sanitize_csv_cell(value: str) -> str:
     if value and value[0] in FORMULA_PREFIXES:
         return f"'{value}"
     return value
+
+
+def _format_date_br(value: date) -> str:
+    """Format civil date as DD/MM/YYYY with 4-digit zero-padded year across platforms."""
+    return f"{value.day:02d}/{value.month:02d}/{value.year:04d}"
 
 
 def _build_amount_paragraph(
@@ -265,8 +271,8 @@ def report_to_pdf(report: FinancialReportResponse) -> bytes:
     )
 
     period_text = (
-        f"Período: {report.start_date.strftime('%d/%m/%Y')} "
-        f"a {report.end_date.strftime('%d/%m/%Y')}"
+        f"Período: {_format_date_br(report.start_date)} "
+        f"a {_format_date_br(report.end_date)}"
     )
     category_filter = report.category if report.category else "Todas"
     category_text = f"Categoria: {category_filter}"
