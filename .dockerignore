@@ -1,0 +1,10 @@
+# Allowlist: the image needs only the application, the web interface
+# and the production requirements. Everything else stays out, including
+# .git, .venv, tests, docs, fincore.db and the study-reference worktree.
+*
+!app
+!frontend
+!requirements.txt
+
+**/__pycache__
+**/*.py[cod]

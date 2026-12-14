@@ -1,0 +1,87 @@
+name: CI
+
+on:
+  push:
+    branches: [main, "feature/**"]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  tests:
+    name: Tests (Python 3.13 + Chromium)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.13"
+          cache: pip
+          cache-dependency-path: |
+            requirements.txt
+            requirements-dev.txt
+
+      - name: Install dependencies
+        run: python -m pip install --requirement requirements-dev.txt
+
+      - name: Install Chromium for the browser tests
+        run: python -m playwright install --with-deps chromium
+
+      - name: Check dependencies
+        run: python -m pip check
+
+      - name: Run all tests
+        run: python -m pytest -q -rs --junitxml=pytest-report.xml
+
+      - name: Reject skipped tests
+        if: ${{ !cancelled() }}
+        run: python .github/scripts/check_no_skipped.py pytest-report.xml
+
+  docker:
+    name: Docker build and container
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Validate compose.yaml
+        run: docker compose config --quiet
+
+      - name: Build and start (waits for the healthcheck)
+        run: docker compose up --build --detach --wait --wait-timeout 120
+
+      - name: API, interface and Swagger answer
+        run: |
+          curl --fail --silent --show-error http://127.0.0.1:8000/health
+          curl --fail --silent --show-error --output /dev/null http://127.0.0.1:8000/app/
+          curl --fail --silent --show-error --output /dev/null http://127.0.0.1:8000/docs
+
+      - name: Container runs as an unprivileged user
+        run: test "$(docker compose exec -T api id -u)" != "0"
+
+      - name: SQLite data survives a new container
+        run: |
+          curl --fail --silent --show-error \
+            --header "Content-Type: application/json" \
+            --data '{"description":"CI","category":"CI","type":"income","amount_cents":100,"due_date":"2027-01-01"}' \
+            http://127.0.0.1:8000/transactions
+          docker compose down
+          docker compose up --detach --wait --wait-timeout 120
+          curl --fail --silent --show-error http://127.0.0.1:8000/transactions \
+            | grep --quiet '"description":"CI"'
+
+      - name: Container logs
+        if: failure()
+        run: docker compose logs
+
+      - name: Remove container and volume
+        if: always()
+        run: docker compose down --volumes

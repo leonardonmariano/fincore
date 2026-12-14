@@ -1,0 +1,29 @@
+# FinCore with a persistent SQLite volume.
+#   docker compose up --build --detach --wait
+#   http://127.0.0.1:8000/app/  (interface)
+#   http://127.0.0.1:8000/docs  (Swagger)
+# "docker compose down" keeps the data; "down --volumes" deletes it.
+name: fincore
+
+services:
+  api:
+    build: .
+    image: fincore:local
+    ports:
+      - "127.0.0.1:8000:8000"
+    environment:
+      FINCORE_DATABASE_PATH: /data/fincore.db
+    volumes:
+      - fincore-data:/data
+    restart: unless-stopped
+    # Only /data (the volume) is writable.
+    read_only: true
+    tmpfs:
+      - /tmp
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+
+volumes:
+  fincore-data:

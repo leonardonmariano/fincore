@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#0b0f19" />
+    <title>FinCore · Dashboard</title>
+    <link rel="icon" href="./fincore.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="./style.css" />
+  </head>
+  <body>
+    <a class="skip" href="#main">Ir para o conteúdo</a>
+    <button id="scrim" hidden aria-label="Fechar navegação"></button>
+    <aside id="sidebar">
+      <a class="brand" href="#dashboard" aria-label="FinCore, dashboard"
+        ><img src="./fincore.svg" width="36" height="36" alt="" />Fin<span
+          >Core</span
+        ></a
+      >
+      <nav id="nav" aria-label="Navegação principal"></nav>
+      <div class="sidefoot">
+        <a href="/docs" target="_blank" rel="noopener"
+          ><i data-icon="code"></i> Guia da API <span>↗</span></a
+        >
+        <div class="workspace">
+          <b>FC</b>
+          <div>FinCore<small>Dados locais</small></div>
+        </div>
+      </div>
+    </aside>
+    <div class="shell">
+      <header class="top">
+        <div>
+          <button
+            id="menu"
+            class="iconbtn mobile"
+            aria-label="Abrir navegação"
+            aria-controls="sidebar"
+          >
+            <i data-icon="menu"></i>
+          </button>
+          <i data-icon="layers"></i><span class="muted">Finanças</span
+          ><span class="slash">/</span><strong id="crumb">Dashboard</strong>
+        </div>
+        <span class="connection" id="connection"><i></i> Conectando</span>
+      </header>
+      <main id="main" tabindex="-1">
+        <div class="pagehead">
+          <div>
+            <h1 id="title">Dashboard financeiro</h1>
+            <p id="subtitle"></p>
+          </div>
+          <div id="primary" class="actions"></div>
+        </div>
+        <form id="filters" class="filters">
+          <label
+            >Período<select id="preset" aria-label="Período">
+              <option value="month">Este mês</option>
+              <option value="quarter">Últimos 3 meses</option>
+              <option value="year">Este ano</option>
+              <option value="all">Todo o período</option>
+              <option value="custom">Personalizado</option>
+            </select></label
+          >
+          <label id="fromLabel" hidden
+            >De<input
+              id="from"
+              type="date"
+              min="0001-01-01"
+              max="9999-12-31"
+              required
+          /></label>
+          <label id="toLabel" hidden
+            >Até<input
+              id="to"
+              type="date"
+              min="0001-01-01"
+              max="9999-12-31"
+              required
+          /></label>
+          <label
+            >Categoria<select id="category" aria-label="Categoria">
+              <option value="">Todas as categorias</option>
+            </select></label
+          >
+          <button class="btn" id="apply" hidden>Aplicar</button>
+          <div id="ledger-filters" hidden>
+            <label
+              >Buscar descrição<input
+                id="search"
+                type="search"
+                placeholder="Buscar por descrição"
+                autocomplete="off"
+            /></label>
+            <label
+              >Situação<select
+                id="status"
+                aria-label="Situação dos lançamentos"
+              >
+                <option value="">Todas as situações</option>
+                <option value="pending">Pendentes (inclui vencidos)</option>
+                <option value="late">Vencidos</option>
+                <option value="settled">Liquidados</option>
+                <option value="cancelled">Cancelados</option>
+              </select></label
+            >
+            <label
+              >Ordenar por<select id="order" aria-label="Ordenar por">
+                <option value="due_date">Vencimento</option>
+                <option value="description">Descrição</option>
+                <option value="amount_cents">Valor</option>
+                <option value="category">Categoria</option>
+                <option value="settlement_date">Liquidação</option>
+                <option value="status">Situação</option>
+              </select></label
+            >
+            <button
+              type="button"
+              class="iconbtn"
+              id="direction"
+              aria-label="Inverter ordem"
+            >
+              ↑
+            </button>
+          </div>
+        </form>
+        <div id="content" aria-live="polite" aria-busy="true"></div>
+      </main>
+    </div>
+    <dialog id="dialog" aria-labelledby="dialogTitle">
+      <form id="editor" novalidate>
+        <div class="dialoghead">
+          <h2 id="dialogTitle"></h2>
+          <button type="button" class="iconbtn" data-close aria-label="Fechar">
+            <i data-icon="close"></i>
+          </button>
+        </div>
+        <div id="fields"></div>
+        <p class="formerror" id="formError" role="alert"></p>
+        <footer>
+          <button type="button" class="btn" data-close>Voltar</button
+          ><button id="submit" class="btn blue">Salvar</button>
+        </footer>
+      </form>
+    </dialog>
+    <div id="toast" role="status" aria-live="polite"></div>
+    <script type="module" src="./app.js"></script>
+  </body>
+</html>

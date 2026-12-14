@@ -12,11 +12,18 @@ __pycache__/
 *.db
 *.sqlite3
 *.sqlite
+*.db-journal
+*.db-wal
+*.db-shm
+*.sqlite*-journal
+*.sqlite*-wal
+*.sqlite*-shm
 
 # Test cache
 .pytest_cache/
 .coverage
 htmlcov/
+/pytest-report.xml
 
 # IDE settings
 .vscode/
@@ -24,3 +31,6 @@ htmlcov/
 # Operating system
 .DS_Store
 Thumbs.db
+
+# Local backups
+/backups/
