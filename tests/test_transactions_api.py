@@ -1,34 +1,12 @@
 
 import pytest
 
-from fastapi.testclient import TestClient
-
-from app import main
-from app.database.connection import get_connection
-from app.database.schema import initialize_database
-from app.routes import transaction as transaction_routes
-
 
 @pytest.fixture
-def client(tmp_path, monkeypatch):
-    """Create an isolated API test client."""
+def client(api_client):
+    """Create an isolated API test client (see tests/conftest.py)."""
 
-    database_path = tmp_path / "test_api.db"
-
-    monkeypatch.setattr(
-        main,
-        "initialize_database",
-        lambda: initialize_database(database_path),
-    )
-
-    monkeypatch.setattr(
-        transaction_routes,
-        "get_connection",
-        lambda: get_connection(database_path),
-    )
-
-    with TestClient(main.app) as test_client:
-        yield test_client
+    return api_client
 
 
 @pytest.fixture

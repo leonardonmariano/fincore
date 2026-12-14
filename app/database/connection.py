@@ -1,12 +1,30 @@
 
+import os
 import sqlite3
-from collections.abc import Iterator
+from collections.abc import Iterator, Mapping
 from contextlib import closing, contextmanager
 from pathlib import Path
 
 
 BASE_DIR = Path(__file__).resolve().parents[2]
-DATABASE_PATH = BASE_DIR / "fincore.db"
+DEFAULT_DATABASE_PATH = BASE_DIR / "fincore.db"
+
+
+def configured_database_path(
+    environ: Mapping[str, str] = os.environ,
+) -> Path:
+    """Database file: FINCORE_DATABASE_PATH when set, else the default.
+
+    Containers point the variable at a mounted volume, so the data
+    outlives the container.
+    """
+
+    configured = environ.get("FINCORE_DATABASE_PATH", "").strip()
+
+    return Path(configured) if configured else DEFAULT_DATABASE_PATH
+
+
+DATABASE_PATH = configured_database_path()
 
 
 @contextmanager

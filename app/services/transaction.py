@@ -69,14 +69,7 @@ class TransactionService:
         transaction_id: int,
         data: TransactionUpdate,
     ) -> TransactionResponse:
-        """Update a pending financial transaction."""
-
-        transaction = self.find_by_id(transaction_id)
-
-        if transaction.status != "pending":
-            raise TransactionConflictError(
-                "Only pending transactions can be updated."
-            )
+        """Atomically update a pending financial transaction."""
 
         updated_transaction = self.repository.update(
             transaction_id,
@@ -84,8 +77,17 @@ class TransactionService:
         )
 
         if updated_transaction is None:
-            raise TransactionNotFoundError(
-                f"Transaction {transaction_id} not found."
+            existing_transaction = self.repository.find_by_id(
+                transaction_id
+            )
+
+            if existing_transaction is None:
+                raise TransactionNotFoundError(
+                    f"Transaction {transaction_id} not found."
+                )
+
+            raise TransactionConflictError(
+                "Only pending transactions can be updated."
             )
 
         return TransactionResponse.model_validate(
@@ -93,7 +95,12 @@ class TransactionService:
         )
 
     def delete(self, transaction_id: int) -> None:
-        """Delete a pending, non-recurring transaction."""
+        """Atomically delete a pending, non-recurring transaction."""
+
+        deleted = self.repository.delete(transaction_id)
+
+        if deleted:
+            return
 
         transaction = self.find_by_id(transaction_id)
 
@@ -108,9 +115,6 @@ class TransactionService:
                 "Cancel the transaction instead."
             )
 
-        deleted = self.repository.delete(transaction_id)
-
-        if not deleted:
-            raise TransactionNotFoundError(
-                f"Transaction {transaction_id} not found."
-            )
+        raise TransactionConflictError(
+            "Transaction could not be deleted."
+        )

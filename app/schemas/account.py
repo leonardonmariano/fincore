@@ -1,9 +1,6 @@
-
-from datetime import date
-
 from pydantic import BaseModel, ConfigDict, Field
 
-from app.schemas.transaction import TransactionResponse
+from app.schemas.transaction import IsoDate, TransactionResponse
 
 
 class AccountSettlement(BaseModel):
@@ -13,7 +10,7 @@ class AccountSettlement(BaseModel):
         extra="forbid",
     )
 
-    settlement_date: date = Field(
+    settlement_date: IsoDate = Field(
         description="Actual payment or receipt date",
     )
 

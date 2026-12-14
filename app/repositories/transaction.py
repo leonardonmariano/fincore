@@ -72,7 +72,7 @@ class TransactionRepository:
         transaction_id: int,
         data: TransactionUpdate,
     ) -> sqlite3.Row | None:
-        """Replace editable transaction fields."""
+        """Atomically update a pending transaction."""
 
         return self.connection.execute("""
             UPDATE transactions
@@ -83,6 +83,7 @@ class TransactionRepository:
                 amount_cents = ?,
                 due_date = ?
             WHERE id = ?
+              AND status = 'pending'
             RETURNING *
         """, (
             data.description,
@@ -93,12 +94,17 @@ class TransactionRepository:
             transaction_id,
         )).fetchone()
 
-    def delete(self, transaction_id: int) -> bool:
-        """Remove a transaction by its identifier."""
+    def delete(
+        self,
+        transaction_id: int,
+    ) -> bool:
+        """Atomically delete a pending, non-recurring transaction."""
 
         cursor = self.connection.execute("""
             DELETE FROM transactions
             WHERE id = ?
+              AND status = 'pending'
+              AND recurring_transaction_id IS NULL
         """, (transaction_id,))
 
         return cursor.rowcount == 1
